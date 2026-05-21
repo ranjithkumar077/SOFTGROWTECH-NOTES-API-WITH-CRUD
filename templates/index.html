@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowNotes | Elegant Notes API</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for backup icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="glass-bg"></div>
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+
+    <div class="app-container">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div>
+                    <h1>FlowNotes</h1>
+                    <p class="tagline">Elegant Notes API with CRUD & SQLite</p>
+                </div>
+            </div>
+            <div class="system-status">
+                <span class="status-dot online"></span>
+                <span class="status-text">SQLite Database Connected</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <div class="dashboard-grid">
+            
+            <!-- Sidebar / Note Creator -->
+            <aside class="creator-sidebar">
+                <div class="glass-card creator-card">
+                    <div class="card-header">
+                        <i data-lucide="plus-circle" class="header-icon"></i>
+                        <h2>Create New Note</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="title">Note Title</label>
+                        <input type="text" id="title" placeholder="Capture your thought..." autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <div class="category-selector" id="category-picker">
+                            <button class="cat-pill active" data-cat="Personal" style="--pill-color: var(--color-personal)">
+                                <span class="dot"></span> Personal
+                            </button>
+                            <button class="cat-pill" data-cat="Work" style="--pill-color: var(--color-work)">
+                                <span class="dot"></span> Work
+                            </button>
+                            <button class="cat-pill" data-cat="Idea" style="--pill-color: var(--color-idea)">
+                                <span class="dot"></span> Idea
+                            </button>
+                            <button class="cat-pill" data-cat="Important" style="--pill-color: var(--color-important)">
+                                <span class="dot"></span> Important
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="content">Write Note</label>
+                        <textarea id="content" placeholder="Start detailing your notes... Support linebreaks and paragraphs."></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="addNote()">
+                        <i data-lucide="file-plus"></i> Add Note
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Notes Section -->
+            <main class="notes-main">
+                <!-- Search & Filters -->
+                <div class="glass-card search-card">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search by title, content or category..." oninput="filterNotes()">
+                    </div>
+                    <div class="filter-group">
+                        <label>Filter:</label>
+                        <div class="filter-pills">
+                            <button class="filter-pill active" onclick="setFilterCat('All')">All</button>
+                            <button class="filter-pill" onclick="setFilterCat('Personal')">Personal</button>
+                            <button class="filter-pill" onclick="setFilterCat('Work')">Work</button>
+                            <button class="filter-pill" onclick="setFilterCat('Idea')">Idea</button>
+                            <button class="filter-pill" onclick="setFilterCat('Important')">Important</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Dynamic List -->
+                <div class="notes-grid" id="notes-container">
+                    <!-- Dynamic rendering here -->
+                    <div class="empty-state">
+                        <i data-lucide="folder-open" class="empty-icon"></i>
+                        <h3>Your canvas is empty</h3>
+                        <p>Create your very first note using the form on the left!</p>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Edit Note Modal -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="glass-card modal-content">
+            <div class="modal-header">
+                <h2><i data-lucide="edit" class="header-icon"></i> Edit Note</h2>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <input type="hidden" id="edit-id">
+            
+            <div class="form-group">
+                <label for="edit-title">Note Title</label>
+                <input type="text" id="edit-title" placeholder="Note Title">
+            </div>
+
+            <div class="form-group">
+                <label for="edit-category">Category</label>
+                <div class="category-selector" id="edit-category-picker">
+                    <button class="cat-pill" data-cat="Personal" style="--pill-color: var(--color-personal)">
+                        <span class="dot"></span> Personal
+                    </button>
+                    <button class="cat-pill" data-cat="Work" style="--pill-color: var(--color-work)">
+                        <span class="dot"></span> Work
+                    </button>
+                    <button class="cat-pill" data-cat="Idea" style="--pill-color: var(--color-idea)">
+                        <span class="dot"></span> Idea
+                    </button>
+                    <button class="cat-pill" data-cat="Important" style="--pill-color: var(--color-important)">
+                        <span class="dot"></span> Important
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="edit-content">Write Note</label>
+                <textarea id="edit-content" placeholder="Write Note"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitEdit()">
+                    <i data-lucide="check"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/script.js"></script>
+    <script>
+        // Initialize Lucide icons on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

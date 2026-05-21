@@ -1,0 +1,14 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases
+database.db
+instance/
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
